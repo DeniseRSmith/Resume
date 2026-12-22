@@ -213,7 +213,7 @@ const plan = {
 const svg = document.getElementById("map");
 const wrap = document.getElementById("wrap");
 const NS = "http://www.w3.org/2000/svg";
-const open = plan.branches.map(() => true);
+const open = plan.branches.map(() => false);
 
 function el(name, attrs, parent) {
   const n = document.createElementNS(NS, name);
@@ -378,6 +378,7 @@ function render() {
 
 document.getElementById("expand").onclick = () => { open.fill(true); render(); };
 document.getElementById("collapse").onclick = () => { open.fill(false); render(); };
+window.addEventListener("beforeprint", () => { open.fill(true); render(); });
 let t;
 window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(render, 120); });
 render();
