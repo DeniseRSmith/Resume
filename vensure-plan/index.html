@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>30-60-90 Day Plan Mind Map | Denise Smith</title>
+<style>
+  :root {
+    --navy: #14274E;
+    --navy-soft: #24406f;
+    --ember: #E4572E;
+    --teal: #138A8A;
+    --gold: #C98A1B;
+    --ink: #1c2433;
+    --muted: #5d6777;
+    --line: #d9dee7;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  header {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 32px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    color: var(--navy);
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .controls { display: flex; gap: 8px; }
+  button {
+    font: inherit;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--navy);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--navy); }
+  .wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 8px 16px 12px;
+    overflow-x: auto;
+  }
+  svg { display: block; margin: 0 auto; }
+  .node rect { transition: opacity .2s; }
+  .branch { cursor: pointer; }
+  .branch:focus { outline: none; }
+  .branch:focus-visible rect { stroke: var(--ember); stroke-width: 3; }
+  .leaf text, .branch text, .center text { pointer-events: none; }
+  .leaf rect { fill: var(--card); stroke: var(--line); }
+  .leaf:hover rect { stroke: var(--navy-soft); }
+  .link { fill: none; stroke-width: 2; opacity: .55; }
+  .hint {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 32px 28px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .detail {
+    max-width: 1280px;
+    margin: 0 auto 8px;
+    padding: 0 32px;
+    min-height: 24px;
+    font-size: 14px;
+    color: var(--navy);
+  }
+  @media print {
+    header .controls, .hint, .detail { display: none; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Senior Marketing Manager, Customer/Lifecycle: 30-60-90 Day Plan</h1>
+    <p class="sub">Denise Smith &middot; Prepared for Vensure Employer Solutions &middot; December 2026</p>
+  </div>
+  <div class="controls">
+    <button id="expand" type="button">Expand all</button>
+    <button id="collapse" type="button">Collapse all</button>
+  </div>
+</header>
+<p class="detail" id="detail" aria-live="polite"></p>
+<div class="wrap">
+  <svg id="map" role="img" aria-label="Mind map of the 30-60-90 day plan"></svg>
+</div>
+<p class="hint">Click a phase to open or close it.</p>
+
+<script>
+const plan = {
+  title: "Grow and keep the client base",
+  sub: "Expansion pipeline and retained revenue by day 90",
+  branches: [
+    {
+      label: "First 30 days", tag: "Listen, map, baseline", color: "#138A8A",
+      items: [
+        ["Meet CS, AM, Sales, Product, MarTech", "Learn what clients buy, why they stay and where they leave."],
+        ["Agree client definitions", "Active, at risk, by product, HCM vs. non-HCM, former client, agreed with MarTech and Sales."],
+        ["Map HubSpot to Salesforce", "Connect marketing touchpoints to closed deals and audit UTM conventions and attribution."],
+        ["Set a validated baseline", "Retention, products per client, cross-sell and upsell rates, engagement and NPS."],
+        ["Segment by product and fit", "Group clients by what they use today and what fits next, reviewed with the VP."],
+        ["Inventory customer proof", "NPS feedback, testimonials, reviews and success stories already on hand."]
+      ]
+    },
+    {
+      label: "Days 31 to 60", tag: "Map journeys, launch programs", color: "#E4572E",
+      items: [
+        ["Visual journey maps", "Stage by stage and channel by channel for each product segment."],
+        ["Cross-sell brief approved", "Product-specific nurture for non-HCM clients ending in a Sales or AM conversation."],
+        ["Add-on brief approved", "Upsell campaign for HCM clients, prioritized by validated fit data."],
+        ["Always-on retention cadence", "Relevant touchpoints throughout the contract, not only near renewal."],
+        ["Monthly CS and AM review", "Expansion targets, client feedback and at-risk signals."],
+        ["Testimonial program", "Capture from NPS promoters and CS, approve through Legal, feed campaigns and Sales."],
+        ["First customer webinar plan", "Value-driven invitations, recap, next step and Sales follow-up."]
+      ]
+    },
+    {
+      label: "Days 61 to 90", tag: "Live, tagged, reporting", color: "#14274E",
+      items: [
+        ["Journeys live and tagged", "Cross-sell and add-on journeys tracked in HubSpot through to Salesforce."],
+        ["Customer stories in use", "Across email, social and Sales materials."],
+        ["Emails for Sales cadences", "Consistent messaging after the handoff to Sales in Salesforce."],
+        ["A/B tests running", "Subject lines, messaging and landing pages, with learnings documented."],
+        ["First pipeline readout", "Engagement by segment, conversations created, pipeline value, next changes."],
+        ["Next-quarter plan", "Next play, a backup for anything underperforming, full lifecycle roadmap."]
+      ]
+    },
+    {
+      label: "How I report", tag: "Every week", color: "#C98A1B",
+      items: [
+        ["Friday written update", "Shipped, results vs. target, risks, asks from the VP, what is next."],
+        ["HubSpot dashboards", "Marketing performance by segment and journey stage."],
+        ["Salesforce pipeline", "Conversations created, pipeline value and closed revenue."],
+        ["Blockers flagged same day", "With a recommended fix and at least one alternative."]
+      ]
+    }
+  ]
+};
+
+const svg = document.getElementById("map");
+const detail = document.getElementById("detail");
+const NS = "http://www.w3.org/2000/svg";
+const W = 1240, ROW = 48, GAP = 26, TOP = 20;
+const CX = 20, CW = 250, BX = 330, BW = 250, LX = 660, LW = 560;
+const open = plan.branches.map(() => true);
+
+function el(name, attrs, parent) {
+  const n = document.createElementNS(NS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function curve(x1, y1, x2, y2) {
+  const mx = (x1 + x2) / 2;
+  return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+}
+
+function render() {
+  svg.innerHTML = "";
+  let y = TOP;
+  const layout = plan.branches.map((b, i) => {
+    const rows = open[i] ? b.items.length : 1;
+    const h = Math.max(rows * ROW, 64);
+    const block = { y0: y, h, cy: y + h / 2 };
+    y += h + GAP;
+    return block;
+  });
+  const H = y - GAP + TOP;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", W);
+  svg.setAttribute("height", H);
+  const cy = H / 2;
+
+  const links = el("g", {}, svg);
+  const nodes = el("g", {}, svg);
+
+  // center
+  const c = el("g", { class: "node center" }, nodes);
+  el("rect", { x: CX, y: cy - 56, width: CW, height: 116, rx: 14, fill: "#14274E" }, c);
+  el("text", { x: CX + CW / 2, y: cy - 20, "text-anchor": "middle", fill: "#fff", "font-size": 18, "font-weight": 700 }, c).textContent = "Grow and keep";
+  el("text", { x: CX + CW / 2, y: cy + 2, "text-anchor": "middle", fill: "#fff", "font-size": 18, "font-weight": 700 }, c).textContent = "the client base";
+  const st = el("text", { x: CX + CW / 2, y: cy + 24, "text-anchor": "middle", fill: "#cfd8ea", "font-size": 12.5 }, c);
+  st.textContent = "Expansion pipeline and";
+  el("text", { x: CX + CW / 2, y: cy + 40, "text-anchor": "middle", fill: "#cfd8ea", "font-size": 12.5 }, c).textContent = "retained revenue by day 90";
+
+  plan.branches.forEach((b, i) => {
+    const L = layout[i];
+    el("path", { class: "link", d: curve(CX + CW, cy, BX, L.cy), stroke: b.color }, links);
+
+    const g = el("g", { class: "node branch", tabindex: 0, role: "button", "aria-expanded": open[i] }, nodes);
+    el("rect", { x: BX, y: L.cy - 30, width: BW, height: 60, rx: 12, fill: b.color }, g);
+    el("text", { x: BX + 18, y: L.cy - 5, fill: "#fff", "font-size": 16, "font-weight": 700 }, g).textContent = b.label;
+    el("text", { x: BX + 18, y: L.cy + 15, fill: "#ffffffd9", "font-size": 12.5 }, g).textContent = b.tag;
+    el("text", { x: BX + BW - 18, y: L.cy + 6, fill: "#fff", "font-size": 18, "text-anchor": "end" }, g).textContent = open[i] ? "\u2212" : "+";
+    const toggle = () => { open[i] = !open[i]; render(); };
+    g.addEventListener("click", toggle);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+
+    if (open[i]) {
+      b.items.forEach((it, j) => {
+        const ly = L.y0 + j * ROW + ROW / 2 + (L.h - b.items.length * ROW) / 2;
+        el("path", { class: "link", d: curve(BX + BW, L.cy, LX, ly), stroke: b.color }, links);
+        const lg = el("g", { class: "node leaf" }, nodes);
+        el("rect", { x: LX, y: ly - 20, width: LW, height: 40, rx: 6 }, lg);
+        el("rect", { x: LX, y: ly - 20, width: 5, height: 40, rx: 2, fill: b.color, stroke: "none" }, lg);
+        el("text", { x: LX + 16, y: ly - 3, "font-size": 13, "font-weight": 600, fill: "#1c2433" }, lg).textContent = it[0];
+        el("text", { x: LX + 16, y: ly + 13, "font-size": 11.5, fill: "#5d6777" }, lg).textContent = it[1];
+        lg.addEventListener("mouseenter", () => { detail.textContent = `${b.label}: ${it[0]}. ${it[1]}`; });
+        lg.addEventListener("mouseleave", () => { detail.textContent = ""; });
+        el("title", {}, lg).textContent = `${it[0]}: ${it[1]}`;
+      });
+    } else {
+      el("text", { x: LX, y: L.cy + 4, fill: "#5d6777", "font-size": 13 }, nodes).textContent = `${b.items.length} steps. Click the phase to open.`;
+    }
+  });
+}
+
+document.getElementById("expand").onclick = () => { open.fill(true); render(); };
+document.getElementById("collapse").onclick = () => { open.fill(false); render(); };
+render();
+</script>
+</body>
+</html>
