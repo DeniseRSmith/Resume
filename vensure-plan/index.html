@@ -32,20 +32,16 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    gap: 24px;
+    gap: 16px 24px;
     flex-wrap: wrap;
   }
   h1 {
     margin: 0;
-    font-size: 26px;
+    font-size: clamp(20px, 2.4vw, 26px);
     color: var(--navy);
     letter-spacing: -0.01em;
   }
-  .sub {
-    margin: 6px 0 0;
-    color: var(--muted);
-    font-size: 14px;
-  }
+  .sub { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
   .controls { display: flex; gap: 8px; }
   button {
     font: inherit;
@@ -58,39 +54,82 @@
     cursor: pointer;
   }
   button:hover { border-color: var(--navy); }
-  .wrap {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 8px 16px 12px;
-    overflow-x: auto;
-  }
-  svg { display: block; margin: 0 auto; }
-  .node rect { transition: opacity .2s; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 8px 16px 12px; }
+  svg { display: block; margin: 0 auto; width: 100%; height: auto; overflow: visible; }
+
+  /* cards */
   .branch { cursor: pointer; }
   .branch:focus { outline: none; }
-  .branch:focus-visible rect { stroke: var(--ember); stroke-width: 3; }
-  .leaf text, .branch text, .center text { pointer-events: none; }
-  .leaf rect { fill: var(--card); stroke: var(--line); }
-  .leaf:hover rect { stroke: var(--navy-soft); }
-  .link { fill: none; stroke-width: 2; opacity: .55; }
-  .hint {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 32px 28px;
-    color: var(--muted);
+  .branch:focus-visible .card { stroke: var(--ember); stroke-width: 3; }
+  .leaf .card { fill: var(--card); stroke: var(--line); transition: stroke .2s; }
+  .leaf { cursor: default; }
+  .leaf.hot .card { stroke: var(--accent); }
+  .branch .card { transition: filter .2s; }
+  .branch.hot .card { filter: brightness(1.08); }
+  text { pointer-events: none; }
+
+  /* animated dashed connectors */
+  .link {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 6 8;
+    opacity: .6;
+    animation: flow 1.4s linear infinite;
+    transition: opacity .25s, stroke-width .25s, filter .25s;
+  }
+  .link.hot {
+    opacity: 1;
+    stroke-width: 3;
+    animation-duration: .45s;
+    filter: drop-shadow(0 0 3px var(--accent)) drop-shadow(0 0 6px var(--accent));
+  }
+  .links.dim .link:not(.hot) { opacity: .22; }
+  @keyframes flow {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -28; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .link { animation: none; }
+  }
+
+  .deps {
+    max-width: 1240px;
+    margin: 8px auto 20px;
+    padding: 0 16px;
+  }
+  .deps-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--navy);
+    border-radius: 10px;
+    padding: 20px 24px;
+  }
+  .deps h2 { margin: 0 0 6px; font-size: 18px; color: var(--navy); }
+  .deps .lead { margin: 0 0 16px; color: var(--ink); font-size: 14px; line-height: 1.5; }
+  .deps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .dep {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 12px 14px;
     font-size: 13px;
+    line-height: 1.45;
+    color: var(--muted);
   }
-  .detail {
-    max-width: 1280px;
-    margin: 0 auto 8px;
-    padding: 0 32px;
-    min-height: 24px;
-    font-size: 14px;
-    color: var(--navy);
-  }
+  .dep strong { display: block; color: var(--ink); font-size: 13.5px; margin-bottom: 4px; }
+  @media (max-width: 980px) { .deps-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .deps-grid { grid-template-columns: 1fr; } .deps-card { padding: 16px; } }
+
+  .hint { max-width: 1280px; margin: 0 auto; padding: 0 32px 28px; color: var(--muted); font-size: 13px; }
   @media print {
-    header .controls, .hint, .detail { display: none; }
+    header .controls, .hint { display: none; }
     body { background: #fff; }
+    .link { animation: none; }
   }
 </style>
 </head>
@@ -105,16 +144,25 @@
     <button id="collapse" type="button">Collapse all</button>
   </div>
 </header>
-<p class="detail" id="detail" aria-live="polite"></p>
-<div class="wrap">
+<div class="wrap" id="wrap">
   <svg id="map" role="img" aria-label="Mind map of the 30-60-90 day plan"></svg>
 </div>
-<p class="hint">Click a phase to open or close it.</p>
+<section class="deps" aria-labelledby="deps-title">
+  <div class="deps-card">
+    <h2 id="deps-title">Dependencies and timing</h2>
+    <p class="lead">Some milestones rely on access, data and teams outside the function. I will flag any delay the day it appears, with a recommended fix and an alternative, and make every effort to keep the plan on track.</p>
+    <div class="deps-grid">
+      <div class="dep"><strong>Data and system access</strong>The baseline and first-pass segments depend on timely access to HubSpot and Salesforce and on the quality of current client data.</div>
+      <div class="dep"><strong>Shared services turnaround</strong>Journeys go live on the agreed timelines for MarTech, Creative, Web and Paid Media builds and testing.</div>
+      <div class="dep"><strong>Legal approvals</strong>Customer stories and references move at the pace of Legal review.</div>
+      <div class="dep"><strong>Cross-team alignment</strong>Client definitions, at-risk signals and win-back handoffs require agreement with Sales, Customer Success and Account Management.</div>
+    </div>
+  </div>
+</section>
+<p class="hint">Click a phase to open or close it. Hover over a card to highlight its path.</p>
 
 <script>
 const plan = {
-  title: "Grow and keep the client base",
-  sub: "Expansion pipeline and retained revenue by day 90",
   branches: [
     {
       label: "First 30 days", tag: "Listen, map, baseline", color: "#138A8A",
@@ -163,10 +211,8 @@ const plan = {
 };
 
 const svg = document.getElementById("map");
-const detail = document.getElementById("detail");
+const wrap = document.getElementById("wrap");
 const NS = "http://www.w3.org/2000/svg";
-const W = 1240, ROW = 48, GAP = 26, TOP = 20;
-const CX = 20, CW = 250, BX = 330, BW = 250, LX = 660, LW = 560;
 const open = plan.branches.map(() => true);
 
 function el(name, attrs, parent) {
@@ -175,13 +221,82 @@ function el(name, attrs, parent) {
   if (parent) parent.appendChild(n);
   return n;
 }
-function curve(x1, y1, x2, y2) {
+// horizontal S-bend
+function sH(x1, y1, x2, y2) {
   const mx = (x1 + x2) / 2;
   return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
 }
+// vertical S-bend
+function sV(x1, y1, x2, y2) {
+  const my = (y1 + y2) / 2;
+  return `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`;
+}
+function wrapText(str, max) {
+  const words = str.split(" "), lines = [];
+  let cur = "";
+  for (const w of words) {
+    if ((cur + " " + w).trim().length > max) { lines.push(cur); cur = w; }
+    else cur = (cur + " " + w).trim();
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
 
-function render() {
-  svg.innerHTML = "";
+// hover wiring: highlight a card's own path back to the center
+function wire(node, linkEls, cardEls, linksGroup) {
+  const on = () => {
+    linksGroup.classList.add("dim");
+    linkEls.forEach(l => l.classList.add("hot"));
+    cardEls.forEach(c => c.classList.add("hot"));
+  };
+  const off = () => {
+    linksGroup.classList.remove("dim");
+    linkEls.forEach(l => l.classList.remove("hot"));
+    cardEls.forEach(c => c.classList.remove("hot"));
+  };
+  node.addEventListener("mouseenter", on);
+  node.addEventListener("mouseleave", off);
+  node.addEventListener("focus", on);
+  node.addEventListener("blur", off);
+}
+
+function centerCard(parent, x, y, w, h) {
+  const c = el("g", { class: "node center" }, parent);
+  el("rect", { x, y, width: w, height: h, rx: 14, fill: "#14274E" }, c);
+  const mid = x + w / 2, cy = y + h / 2;
+  el("text", { x: mid, y: cy - 20, "text-anchor": "middle", fill: "#fff", "font-size": 18, "font-weight": 700 }, c).textContent = "Grow and keep";
+  el("text", { x: mid, y: cy + 2, "text-anchor": "middle", fill: "#fff", "font-size": 18, "font-weight": 700 }, c).textContent = "the client base";
+  el("text", { x: mid, y: cy + 24, "text-anchor": "middle", fill: "#cfd8ea", "font-size": 12.5 }, c).textContent = "Expansion pipeline and";
+  el("text", { x: mid, y: cy + 40, "text-anchor": "middle", fill: "#cfd8ea", "font-size": 12.5 }, c).textContent = "retained revenue by day 90";
+}
+
+function branchCard(parent, b, i, x, y, w) {
+  const g = el("g", { class: "node branch", tabindex: 0, role: "button", "aria-expanded": open[i], style: `--accent:${b.color}` }, parent);
+  el("rect", { class: "card", x, y, width: w, height: 60, rx: 12, fill: b.color }, g);
+  el("text", { x: x + 18, y: y + 25, fill: "#fff", "font-size": 16, "font-weight": 700 }, g).textContent = b.label;
+  el("text", { x: x + 18, y: y + 45, fill: "#ffffffd9", "font-size": 12.5 }, g).textContent = b.tag;
+  el("text", { x: x + w - 18, y: y + 36, fill: "#fff", "font-size": 18, "text-anchor": "end" }, g).textContent = open[i] ? "\u2212" : "+";
+  const toggle = () => { open[i] = !open[i]; render(); };
+  g.addEventListener("click", toggle);
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  return g;
+}
+
+function leafCard(parent, b, it, x, y, w, h, descLines) {
+  const g = el("g", { class: "node leaf", tabindex: 0, style: `--accent:${b.color}` }, parent);
+  el("rect", { class: "card", x, y, width: w, height: h, rx: 6 }, g);
+  el("rect", { x, y, width: 5, height: h, rx: 2, fill: b.color }, g);
+  el("text", { x: x + 16, y: y + 17, "font-size": 13, "font-weight": 600, fill: "#1c2433" }, g).textContent = it[0];
+  descLines.forEach((ln, k) => {
+    el("text", { x: x + 16, y: y + 33 + k * 15, "font-size": 11.5, fill: "#5d6777" }, g).textContent = ln;
+  });
+  el("title", {}, g).textContent = `${it[0]}: ${it[1]}`;
+  return g;
+}
+
+function renderDesktop() {
+  const W = 1240, ROW = 48, GAP = 26, TOP = 20;
+  const CX = 20, CW = 250, BX = 330, BW = 250, LX = 660, LW = 560;
   let y = TOP;
   const layout = plan.branches.map((b, i) => {
     const rows = open[i] ? b.items.length : 1;
@@ -192,57 +307,79 @@ function render() {
   });
   const H = y - GAP + TOP;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("width", "100%");
-  svg.style.maxWidth = W + "px";
-  svg.style.minWidth = "760px";
   const cy = H / 2;
-
-  const links = el("g", {}, svg);
+  const links = el("g", { class: "links" }, svg);
   const nodes = el("g", {}, svg);
-
-  // center
-  const c = el("g", { class: "node center" }, nodes);
-  el("rect", { x: CX, y: cy - 56, width: CW, height: 116, rx: 14, fill: "#14274E" }, c);
-  el("text", { x: CX + CW / 2, y: cy - 20, "text-anchor": "middle", fill: "#fff", "font-size": 18, "font-weight": 700 }, c).textContent = "Grow and keep";
-  el("text", { x: CX + CW / 2, y: cy + 2, "text-anchor": "middle", fill: "#fff", "font-size": 18, "font-weight": 700 }, c).textContent = "the client base";
-  const st = el("text", { x: CX + CW / 2, y: cy + 24, "text-anchor": "middle", fill: "#cfd8ea", "font-size": 12.5 }, c);
-  st.textContent = "Expansion pipeline and";
-  el("text", { x: CX + CW / 2, y: cy + 40, "text-anchor": "middle", fill: "#cfd8ea", "font-size": 12.5 }, c).textContent = "retained revenue by day 90";
+  centerCard(nodes, CX, cy - 58, CW, 116);
 
   plan.branches.forEach((b, i) => {
     const L = layout[i];
-    el("path", { class: "link", d: curve(CX + CW, cy, BX, L.cy), stroke: b.color }, links);
-
-    const g = el("g", { class: "node branch", tabindex: 0, role: "button", "aria-expanded": open[i] }, nodes);
-    el("rect", { x: BX, y: L.cy - 30, width: BW, height: 60, rx: 12, fill: b.color }, g);
-    el("text", { x: BX + 18, y: L.cy - 5, fill: "#fff", "font-size": 16, "font-weight": 700 }, g).textContent = b.label;
-    el("text", { x: BX + 18, y: L.cy + 15, fill: "#ffffffd9", "font-size": 12.5 }, g).textContent = b.tag;
-    el("text", { x: BX + BW - 18, y: L.cy + 6, fill: "#fff", "font-size": 18, "text-anchor": "end" }, g).textContent = open[i] ? "\u2212" : "+";
-    const toggle = () => { open[i] = !open[i]; render(); };
-    g.addEventListener("click", toggle);
-    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
-
+    const trunk = el("path", { class: "link", d: sH(CX + CW, cy, BX, L.cy), style: `--accent:${b.color}` }, links);
+    const bg = branchCard(nodes, b, i, BX, L.cy - 30, BW);
+    const leafLinks = [];
     if (open[i]) {
       b.items.forEach((it, j) => {
         const ly = L.y0 + j * ROW + ROW / 2 + (L.h - b.items.length * ROW) / 2;
-        el("path", { class: "link", d: curve(BX + BW, L.cy, LX, ly), stroke: b.color }, links);
-        const lg = el("g", { class: "node leaf" }, nodes);
-        el("rect", { x: LX, y: ly - 20, width: LW, height: 40, rx: 6 }, lg);
-        el("rect", { x: LX, y: ly - 20, width: 5, height: 40, rx: 2, fill: b.color, stroke: "none" }, lg);
-        el("text", { x: LX + 16, y: ly - 3, "font-size": 13, "font-weight": 600, fill: "#1c2433" }, lg).textContent = it[0];
-        el("text", { x: LX + 16, y: ly + 13, "font-size": 11.5, fill: "#5d6777" }, lg).textContent = it[1];
-        lg.addEventListener("mouseenter", () => { detail.textContent = `${b.label}: ${it[0]}. ${it[1]}`; });
-        lg.addEventListener("mouseleave", () => { detail.textContent = ""; });
-        el("title", {}, lg).textContent = `${it[0]}: ${it[1]}`;
+        const lk = el("path", { class: "link", d: sH(BX + BW, L.cy, LX, ly), style: `--accent:${b.color}` }, links);
+        leafLinks.push(lk);
+        const lg = leafCard(nodes, b, it, LX, ly - 20, LW, 40, [it[1]]);
+        wire(lg, [trunk, lk], [lg, bg], links);
       });
     } else {
       el("text", { x: LX, y: L.cy + 4, fill: "#5d6777", "font-size": 13 }, nodes).textContent = `${b.items.length} steps. Click the phase to open.`;
     }
+    wire(bg, [trunk, ...leafLinks], [bg], links);
   });
+}
+
+function renderMobile(width) {
+  const W = Math.max(320, Math.min(width, 560));
+  const PAD = 12, CW = W - PAD * 2, BX = PAD, BW = W - PAD * 2;
+  const LX = PAD + 28, LW = W - LX - PAD;
+  const maxChars = Math.floor((LW - 24) / 6.1);
+  let y = 10;
+  const links = el("g", { class: "links" }, svg);
+  const nodes = el("g", {}, svg);
+  centerCard(nodes, PAD, y, CW, 116);
+  let prevBottom = y + 116, prevX = W / 2;
+  plan.branches.forEach((b, i) => {
+    const by = prevBottom + 34;
+    const trunk = el("path", { class: "link", d: sV(prevX, prevBottom, BX + 70, by), style: `--accent:${b.color}` }, links);
+    const bg = branchCard(nodes, b, i, BX, by, BW);
+    const leafLinks = [];
+    let ly = by + 60 + 14;
+    if (open[i]) {
+      b.items.forEach(it => {
+        const desc = wrapText(it[1], maxChars);
+        const h = 26 + desc.length * 15;
+        const sx = BX + 14, yc = ly + h / 2;
+        const lk = el("path", { class: "link", d: `M${sx},${by + 60} L${sx},${yc - 14} C${sx},${yc - 2} ${sx + 4},${yc} ${LX},${yc}`, style: `--accent:${b.color}` }, links);
+        leafLinks.push(lk);
+        const lg = leafCard(nodes, b, it, LX, ly, LW, h, desc);
+        wire(lg, [trunk, lk], [lg, bg], links);
+        ly += h + 10;
+      });
+      prevBottom = ly - 10;
+      prevX = BX + 14;
+    } else {
+      prevBottom = by + 60;
+      prevX = BX + 70;
+    }
+    wire(bg, [trunk, ...leafLinks], [bg], links);
+  });
+  svg.setAttribute("viewBox", `0 0 ${W} ${prevBottom + 16}`);
+}
+
+function render() {
+  svg.innerHTML = "";
+  const w = wrap.clientWidth;
+  if (w < 820) renderMobile(w - 8); else renderDesktop();
 }
 
 document.getElementById("expand").onclick = () => { open.fill(true); render(); };
 document.getElementById("collapse").onclick = () => { open.fill(false); render(); };
+let t;
+window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(render, 120); });
 render();
 </script>
 </body>
