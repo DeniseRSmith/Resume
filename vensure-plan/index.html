@@ -192,8 +192,9 @@ function render() {
   });
   const H = y - GAP + TOP;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("width", W);
-  svg.setAttribute("height", H);
+  svg.setAttribute("width", "100%");
+  svg.style.maxWidth = W + "px";
+  svg.style.minWidth = "760px";
   const cy = H / 2;
 
   const links = el("g", {}, svg);
